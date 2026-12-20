@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GATE CSE Mathematics — Calculus PYQ & Practice Booklet</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("gate_quiz_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="brand" id="homeLink">
+        <span class="brand-mark">PP</span>
+        <span class="brand-text">MathPractice<span class="brand-dot">.local</span></span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary">
+        <button class="nav-btn active" data-view="subjects" id="navSubjectsBtn">Subjects</button>
+        <button class="nav-btn" data-view="quiz" id="navQuizBtn">All Questions</button>
+        <button class="nav-btn" data-view="bookmarks" id="navBookmarksBtn">
+          <span class="star-gold">★</span> My Bookmarks (<span id="navBookmarkCount">0</span>)
+        </button>
+        <button class="nav-btn" id="openImportModalBtn">⇧ Import JSON</button>
+        <button class="nav-btn nav-btn-accent" id="openAddModalBtn">+ Add Question</button>
+        <button class="nav-btn theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">🌙 Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Subject-wise & Chapter-wise Directory View -->
+    <section id="subjectsView" class="subjects-view" hidden>
+      <div class="subjects-hero">
+        <div>
+          <h1 class="quiz-title">Subject-wise & Chapter-wise Practice</h1>
+          <p class="quiz-meta">Pick any subject and chapter to start practicing. Progress saves automatically in your browser.</p>
+        </div>
+        <div class="subjects-search-wrap">
+          <input type="search" id="subjectSearchInput" placeholder="Filter subjects or chapters..." />
+        </div>
+      </div>
+      <div id="subjectsGrid" class="subjects-grid"></div>
+    </section>
+
+    <div class="quiz-shell" id="quizShell">
+      <!-- Main Left Column -->
+      <section class="main-col">
+        <div class="quiz-header" id="quizHeader">
+          <div class="quiz-header-top">
+            <div>
+              <h1 class="quiz-title" id="quizTitle">GATE CSE Mathematics — Calculus Practice Booklet</h1>
+              <p class="quiz-meta" id="quizMeta">Questions 1–5 of 162 · Score: 0 / 0 attempted</p>
+            </div>
+            <div class="quiz-header-actions">
+              <button class="btn-outline" id="restartBtn" hidden>↺ Restart</button>
+            </div>
+          </div>
+
+          <div class="progress-track" aria-label="Progress">
+            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+          </div>
+
+          <div class="filter-bar" id="filterBar">
+            <div class="filter-group">
+              <label for="subjectFilter">Subject</label>
+              <select id="subjectFilter">
+                <option value="all">All Subjects</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="topicFilter">Chapter</label>
+              <select id="topicFilter">
+                <option value="all">All Chapters (162)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="typeFilter">Type</label>
+              <select id="typeFilter">
+                <option value="all">All Types</option>
+                <option value="MCQ">MCQ (Single Choice)</option>
+                <option value="MSQ">MSQ (Multiple Choice)</option>
+                <option value="NAT">NAT (No Options)</option>
+              </select>
+            </div>
+            <div class="filter-group filter-jump">
+              <label for="quickJumpInput">Go to Q#</label>
+              <input type="number" id="quickJumpInput" min="1" placeholder="e.g. 42" />
+              <button class="btn-primary btn-sm" id="quickJumpBtn">Go</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="bookmarkBanner" class="info-banner" hidden>
+          <div>
+            <strong>★ Bookmarked Questions</strong> — Review questions you starred for revision.
+          </div>
+          <button class="btn-outline btn-sm" id="backToAllBtn">← Back to All</button>
+        </div>
+
+        <div id="questionsContainer" class="questions-list"></div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <p id="emptyStateText">No questions match this filter.</p>
+          <button class="btn-primary btn-sm" id="resetFilterBtn">Reset Filters</button>
+        </div>
+      </section>
+
+      <!-- Right Sticky Sidebar: Question Palette -->
+      <aside class="palette-col" aria-label="Question Palette">
+        <div class="palette-card">
+          <h2 class="palette-title">Question Palette</h2>
+
+          <div class="palette-jump">
+            <input type="number" id="paletteJumpInput" min="1" placeholder="Jump to Q#" />
+            <button class="btn-primary btn-sm" id="paletteJumpBtn">Go</button>
+          </div>
+
+          <p class="palette-sub" id="paletteRangeLabel">Showing Q1–Q5 on this page.</p>
+          <div class="palette-grid" id="palettePageGrid"></div>
+
+          <ul class="palette-legend">
+            <li><span class="swatch swatch-correct"></span> Correct</li>
+            <li><span class="swatch swatch-incorrect"></span> Wrong</li>
+            <li><span class="swatch swatch-marked"></span> Marked for review</li>
+            <li><span class="swatch swatch-unattempted"></span> Not attempted</li>
+            <li><span class="star-gold legend-star">★</span> Bookmarked</li>
+          </ul>
+
+          <button class="btn-bookmark-bar" id="sidebarBookmarkBtn">
+            <span class="star-gold">★</span> My Bookmarks (<span id="sidebarBookmarkCount">0</span>)
+          </button>
+
+          <div class="palette-pages-wrap">
+            <p class="palette-pages-label">Jump to page range</p>
+            <div class="palette-pages" id="palettePages"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Pagination Bar -->
+  <div class="action-bar" id="actionBar">
+    <div class="action-bar-inner">
+      <button class="btn-outline" id="prevPageBtn">← Previous</button>
+      <span class="page-indicator" id="pageIndicator">Page 1 of 33</span>
+      <button class="btn-primary" id="nextPageBtn">Next Page →</button>
+    </div>
+  </div>
+
+  <!-- Add Question Modal -->
+  <div class="modal-backdrop" id="addModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="modal-header">
+        <h2 id="addModalTitle">Add Custom Question</h2>
+        <button class="modal-close" id="closeAddModalBtn" aria-label="Close">×</button>
+      </div>
+      <form id="addQuestionForm" class="modal-body">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="newType">Question Type</label>
+            <select id="newType">
+              <option value="MCQ">MCQ (Single Correct)</option>
+              <option value="MSQ">MSQ (Multiple Correct)</option>
+              <option value="NAT">NAT (Numerical / No Options)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="newSubject">Subject</label>
+            <input type="text" id="newSubject" list="subjectSuggestions" value="Engineering Mathematics" required placeholder="e.g. Algorithms" />
+            <datalist id="subjectSuggestions">
+              <option value="Engineering Mathematics"></option>
+              <option value="Discrete Mathematics"></option>
+              <option value="Digital Logic"></option>
+              <option value="Computer Organization & Architecture"></option>
+              <option value="Programming & Data Structures"></option>
+              <option value="Algorithms"></option>
+              <option value="Theory of Computation"></option>
+              <option value="Compiler Design"></option>
+              <option value="Operating Systems"></option>
+              <option value="Databases (DBMS)"></option>
+              <option value="Computer Networks"></option>
+              <option value="General Aptitude"></option>
+            </datalist>
+          </div>
+          <div class="form-field">
+            <label for="newTopic">Chapter / Topic</label>
+            <input type="text" id="newTopic" required value="Calculus" placeholder="e.g. Graph Theory" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="newMarks">Marks</label>
+            <input type="number" id="newMarks" min="1" max="5" value="1" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="newQuestion">Question Text (supports LaTeX with <code>$...$</code>)</label>
+          <textarea id="newQuestion" rows="3" required placeholder="e.g. Evaluate $\lim_{x \to 0} \frac{\sin x}{x}$"></textarea>
+        </div>
+
+        <div id="newOptionsWrap">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="newOptA">Option A</label>
+              <input type="text" id="newOptA" placeholder="Option A text or $LaTeX$" />
+            </div>
+            <div class="form-field">
+              <label for="newOptB">Option B</label>
+              <input type="text" id="newOptB" placeholder="Option B text or $LaTeX$" />
+            </div>
+            <div class="form-field">
+              <label for="newOptC">Option C</label>
+              <input type="text" id="newOptC" placeholder="Option C text or $LaTeX$" />
+            </div>
+            <div class="form-field">
+              <label for="newOptD">Option D</label>
+              <input type="text" id="newOptD" placeholder="Option D text or $LaTeX$" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="newAnswer" id="newAnswerLabel">Correct Answer (e.g. <code>a</code>, or <code>a,c</code> for MSQ, or numeric value for NAT)</label>
+          <input type="text" id="newAnswer" required placeholder="a" />
+        </div>
+
+        <div class="form-field">
+          <label for="newSolution">Solution / Explanation (hidden until answered)</label>
+          <textarea id="newSolution" rows="3" placeholder="Step-by-step solution (supports $...$ and $$...$$)"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" id="cancelAddModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import JSON Modal -->
+  <div class="modal-backdrop" id="importModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-header">
+        <h2 id="importModalTitle">Import Questions (JSON)</h2>
+        <button class="modal-close" id="closeImportModalBtn" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="import-help">Paste a JSON array of questions (or upload a <code>.json</code> file) to add an entire chapter at once. Existing progress is preserved.</p>
+        <div class="form-field">
+          <label for="importFileInput">Upload JSON file</label>
+          <input type="file" id="importFileInput" accept=".json,application/json" />
+        </div>
+        <div class="form-field">
+          <label for="importJsonText">Or paste JSON array</label>
+          <textarea id="importJsonText" rows="8" placeholder='[{"subject":"Algorithms","topic":"Sorting","type":"MCQ","marks":1,"question":"Worst-case time of Merge Sort?","options":[{"key":"a","text":"O(n)"},{"key":"b","text":"O(n log n)"},{"key":"c","text":"O(n^2)"},{"key":"d","text":"O(log n)"}],"answer":"b","solution":"Merge Sort always divides the array in half."}]'></textarea>
+        </div>
+        <div id="importStatus" class="import-status" hidden></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" id="exportJsonBtn">⇩ Export Custom JSON</button>
+          <button type="button" class="btn-outline" id="cancelImportModalBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="runImportBtn">Import Questions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Files: Calculus -->
+  <script src="data/questions-part1.js"></script>
+  <script src="data/questions-part2.js"></script>
+  <script src="data/questions-part3.js"></script>
+  <script src="data/questions-part4.js"></script>
+  <!-- Data Files: Linear Algebra -->
+  <script src="data/la-part1.js"></script>
+  <script src="data/la-part2.js"></script>
+  <script src="data/la-part3.js"></script>
+  <script src="data/la-part4.js"></script>
+  <script src="data/la-part5.js"></script>
+  <!-- Data Files: Permutation & Combination -->
+  <script src="data/pnc-part1.js"></script>
+  <script src="data/pnc-part2.js"></script>
+  <script src="data/pnc-part3.js"></script>
+  <script src="data/pnc-part4.js"></script>
+  <!-- Data Files: Probability -->
+  <script src="data/prob-part1.js"></script>
+  <script src="data/prob-part2.js"></script>
+  <script src="data/prob-part3.js"></script>
+  <script src="data/prob-part4.js"></script>
+  <script src="data/prob-part5.js"></script>
+  <!-- Data Files: General Aptitude (Quantitative, Verbal, Analytical) -->
+  <script src="data/qa-part1.js"></script>
+  <script src="data/qa-part2.js"></script>
+  <script src="data/qa-part3.js"></script>
+  <script src="data/qa-part4.js"></script>
+  <script src="data/qa-part5.js"></script>
+  <script src="data/qa-part6.js"></script>
+  <script src="data/apt-verbal.js"></script>
+  <script src="data/apt-analytical.js"></script>
+  <!-- Data Files: C Programming -->
+  <script src="data/c-part1.js"></script>
+  <script src="data/c-part2.js"></script>
+  <script src="data/c-part3.js"></script>
+  <!-- Data Files: Computer Organization & Architecture -->
+  <script src="data/coa-ns-part1.js"></script>
+  <script src="data/coa-ns-part2.js"></script>
+  <script src="data/coa-cache-part1.js"></script>
+  <script src="data/coa-cache-part2.js"></script>
+  <script src="data/coa-isa.js"></script>
+  <script src="data/coa-pipe-part1.js"></script>
+  <script src="data/coa-pipe-part2.js"></script>
+  <script src="data/coa-io.js"></script>
+  <!-- Data Files: Compiler Design -->
+  <script src="data/cd-part1.js"></script>
+  <script src="data/cd-part2.js"></script>
+  <script src="data/cd-part3.js"></script>
+  <script src="data/cd-part4.js"></script>
+  <!-- Data Files: Computer Networks -->
+  <script src="data/cn-osi.js"></script>
+  <script src="data/cn-dll-err.js"></script>
+  <script src="data/cn-dll-flow.js"></script>
+  <script src="data/cn-mac.js"></script>
+  <script src="data/cn-net1.js"></script>
+  <script src="data/cn-net2.js"></script>
+  <script src="data/cn-trans.js"></script>
+  <script src="data/cn-app.js"></script>
+  <!-- Data Files: Digital Logic -->
+  <script src="data/dl-kmap1.js"></script>
+  <script src="data/dl-kmap2.js"></script>
+  <script src="data/dl-comb.js"></script>
+  <script src="data/dl-seq.js"></script>
+  <!-- Data Files: Operating Systems -->
+  <script src="data/os-proc1.js"></script>
+  <script src="data/os-proc2.js"></script>
+  <script src="data/os-sync.js"></script>
+  <script src="data/os-mem1.js"></script>
+  <script src="data/os-mem2.js"></script>
+  <script src="data/os-fs.js"></script>
+  <!-- Data Files: DBMS -->
+  <script src="data/dbms-sql-part1.js"></script>
+  <script src="data/dbms-sql-part2.js"></script>
+  <script src="data/dbms-norm-part1.js"></script>
+  <script src="data/dbms-norm-part2.js"></script>
+  <script src="data/dbms-indexing.js"></script>
+  <script src="data/dbms-txn.js"></script>
+  <script src="data/dbms-er.js"></script>
+  <!-- Data Files: Theory of Computation -->
+  <script src="data/toc-regular-1.js"></script>
+  <script src="data/toc-regular-2.js"></script>
+  <script src="data/toc-regular-3.js"></script>
+  <script src="data/toc-regular-4.js"></script>
+  <script src="data/toc-regular-5.js"></script>
+  <!-- Data Files: Discrete Mathematics -->
+  <script src="data/dm-set.js"></script>
+  <script src="data/dm-rel1.js"></script>
+  <script src="data/dm-rel2.js"></script>
+  <script src="data/dm-group.js"></script>
+  <script src="data/dm-graph1.js"></script>
+  <script src="data/dm-graph2.js"></script>
+  <script src="data/dm-logic.js"></script>
+  <script src="data/dm-tests.js"></script>
+  <!-- Data Files: Data Structures & Algorithms -->
+  <script src="data/dsa-asymp1.js"></script>
+  <script src="data/dsa-asymp2.js"></script>
+  <script src="data/dsa-sort1.js"></script>
+  <script src="data/dsa-sort2.js"></script>
+  <script src="data/dsa-ds1-a.js"></script>
+  <script src="data/dsa-ds1-b.js"></script>
+  <script src="data/dsa-ds2-a.js"></script>
+  <script src="data/dsa-ds2-b.js"></script>
+  <script src="data/dsa-design1.js"></script>
+  <script src="data/dsa-design2.js"></script>
+  <script src="data/dsa-tests.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
